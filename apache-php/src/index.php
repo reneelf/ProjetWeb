@@ -24,6 +24,12 @@ Flight::route('/test-db', function () {
     Flight::json($results);
 });
 
+Flight::route('/connexion', function () {
+    Flight::render('connexion');
+})
+
+
+
 Flight::start();
 
 ?>
