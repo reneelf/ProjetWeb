@@ -60,9 +60,17 @@ function getObjet(int $id): ?array {
 }
 
 // ---------- Pages ----------
+
+//Connexion du joueur
+Flight::route('/connexion_jeu', function() {
+    Flight::render('connexion');
+});
+
 // La page d'accueil a été retirée : le jeu est servi directement sur / et /jeu
-Flight::route('GET /', fn() => Flight::render('jeu'));
-Flight::route('GET /jeu', fn() => Flight::render('jeu'));
+Flight::route('GET /jeu', function() {
+    Flight::render('jeu');
+});
+
 
 // ---------- API objets ----------
 // GET api/objets            -> objets de départ
