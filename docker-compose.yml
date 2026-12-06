@@ -36,6 +36,8 @@ services:
     environment:
       GEOSERVER_ADMIN_USER: admin
       GEOSERVER_ADMIN_PASSWORD: geoserver
+      CORS_ENABLED: "true"
+      CORS_ALLOWED_ORIGINS: "*"
     ports:
       - "8080:8080"
     volumes:

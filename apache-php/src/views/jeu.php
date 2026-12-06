@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Opération Big Ben</title>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<link rel="stylesheet" href="/assets/style.css"></head>
+<body>
+<div id="app">
+  <header>
+    <b>💣 Opération Big Ben</b>
+    <span>⏱ {{ temps }} s</span>
+    <label><input type="checkbox" v-model="triche" @change="toggleHeatmap"> Tricher (heatmap)</label>
+  </header>
+  <div id="map"></div>
+  <aside id="inventaire">
+    <h3>Inventaire</h3>
+    <p v-if="!inventaire.length"><small>Vide</small></p>
+    <button v-for="o in inventaire" :key="o.id" :class="{sel: selection === o.id}" @click="selection = (selection === o.id ? null : o.id)" :title="o.nom">
+      <img :src="o.icone.url" width="32" height="32"> {{ o.nom }}
+    </button>
+  </aside>
+  <div v-if="message" class="toast" @click="message = ''">{{ message }}</div>
+
+  <!-- Fenêtres modales : intro / saisie du code / lecture du code / fin -->
+  <div v-if="modal" class="modal"><div class="box">
+    <template v-if="modal === 'intro'">
+      <h2>Mission</h2>
+      <p>Une bombe est cachée derrière une porte blindée à Londres. Trouvez le code, une pince, puis coupez le bon fil. Zoomez sur la carte pour découvrir des objets. Cliquez un objet de l'inventaire pour le sélectionner, puis cliquez sur la cible.</p>
+      <button class="btn" @click="demarrer">Commencer</button>
+    </template>
+    <template v-if="modal === 'code'">
+      <h2>{{ cible.nom }}</h2><p>{{ cible.indice }}</p>
+      <input v-model="saisie" maxlength="4" inputmode="numeric" placeholder="0000" @keyup.enter="validerCode">
+      <p v-if="erreurCode" class="err">Code incorrect.</p>
+      <button class="btn" @click="validerCode">Valider</button> <button @click="modal = null">Annuler</button>
+    </template>
+    <template v-if="modal === 'lecture'">
+      <h2>{{ cible.nom }}</h2><p class="code">{{ cible.code }}</p><button class="btn" @click="modal = null">Fermer</button>
+    </template>
+    <template v-if="modal === 'perdu'">
+      <h2>💥 BOOM !</h2><p>Mauvais fil. Londres est en cendres.</p><a class="btn" href="/jeu">Rejouer</a>
+    </template>
+    <template v-if="modal === 'gagne'">
+      <h2>🎉 Bombe désamorcée !</h2><p>Vous gagnez 100 000 000 €. Temps : {{ temps }} s.</p>
+      <div v-if="scoreFinal === null">
+        <input v-model="pseudo" maxlength="30" placeholder="Votre pseudo"> <button class="btn" @click="envoyerScore">Enregistrer</button>
+      </div>
+      <p v-else>Score : <b>{{ scoreFinal }}</b> pts</p>
+      <a class="btn" href="/">Rejouer</a>
+    </template>
+  </div></div>
+</div>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script src="https://unpkg.com/vue@3.5.13/dist/vue.global.prod.js"></script>
+<script src="/assets/game.js"></script>
+</body></html>

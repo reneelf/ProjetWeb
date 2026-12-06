@@ -1,35 +1,137 @@
 <?php
-
 declare(strict_types=1);
-
 require_once 'flight/Flight.php';
 
-Flight::route('/', function() {
-    Flight::render('accueil');
+/** Connexion PDO unique (PDO plutôt que pg_*: requêtes préparées => pas d'injection SQL). */
+function db(): PDO {
+    static $pdo = null;
+    if (!$pdo) {
+        $pdo = new PDO('pgsql:host=db;port=5432;dbname=mydb', 'postgres', 'postgres', [
+            PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION,
+            PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC,
+        ]);
+    }
+    return $pdo;
+}
+
+/**
+ * Requête de base : objet + icône. Les champs homonymes (id) sont aliasés.
+ * La géométrie est extraite en lat/lng (ST_Y / ST_X) : plus simple pour Leaflet
+ * que du GeoJSON (ordre [lng,lat], piège classique).
+ */
+const SQL_OBJET = "SELECT o.id, o.nom, o.type, o.min_zoom, o.depart, o.code, o.indice, o.id_bloque,
+        ST_Y(o.geom) AS lat, ST_X(o.geom) AS lng,
+        i.id AS id_icone, i.url, i.largeur, i.hauteur, i.ancre_x, i.ancre_y,
+        b.nom AS nom_bloque
+    FROM objet o
+    JOIN icone i ON i.id = o.id_icone
+    LEFT JOIN objet b ON b.id = o.id_bloque";
+
+/** Transforme une ligne SQL en JSON. Cast explicites : PDO renvoie parfois des chaînes. */
+function formatObjet(array $r): array {
+    $o = [
+        'id'       => (int)$r['id'],
+        'nom'      => $r['nom'],
+        'type'     => $r['type'],
+        'position' => ['lat' => (float)$r['lat'], 'lng' => (float)$r['lng']],
+        'min_zoom' => (int)$r['min_zoom'],
+        'icone'    => [
+            'url'    => $r['url'],
+            'taille' => [(int)$r['largeur'], (int)$r['hauteur']],
+            'ancre'  => [(int)$r['ancre_x'], (int)$r['ancre_y']],
+        ],
+    ];
+    if ($r['type'] === 'code') $o['code'] = $r['code'];                 // jamais pour les autres types
+    if ($r['indice'] !== null) $o['indice'] = $r['indice'];
+    if ($r['type'] === 'bloque_objet' || $r['type'] === 'bloque_code') {
+        $o['id_bloque'] = (int)$r['id_bloque'];
+        if ($r['type'] === 'bloque_objet') $o['nom_bloque'] = $r['nom_bloque'];
+    }
+    return $o;
+}
+
+function jsonBody(): array { return json_decode(file_get_contents('php://input'), true) ?? []; }
+
+function getObjet(int $id): ?array {
+    $st = db()->prepare(SQL_OBJET . " WHERE o.id = ?");
+    $st->execute([$id]);
+    $r = $st->fetch();
+    return $r ?: null;
+}
+
+// ---------- Pages ----------
+// La page d'accueil a été retirée : le jeu est servi directement sur / et /jeu
+Flight::route('GET /', fn() => Flight::render('jeu'));
+Flight::route('GET /jeu', fn() => Flight::render('jeu'));
+
+// ---------- API objets ----------
+// GET api/objets            -> objets de départ
+// GET api/objets?id=N       -> un objet
+Flight::route('GET /api/objets', function () {
+    $id = Flight::request()->query['id'] ?? null;
+    if ($id !== null) return Flight::redirect('/api/objets/' . (int)$id);
+    $rows = db()->query(SQL_OBJET . " WHERE o.depart ORDER BY o.id")->fetchAll();
+    Flight::json(array_map('formatObjet', $rows));
+});
+// GET api/objets/N
+Flight::route('GET /api/objets/@id:[0-9]+', function ($id) {
+    $r = getObjet((int)$id);
+    if (!$r) return Flight::json(['erreur' => 'Objet introuvable'], 404);
+    Flight::json(formatObjet($r));
 });
 
-Flight::route('/test-db', function () {
-    $host = 'db';
-    $port = 5432;
-    $dbname = 'mydb';
-    $user = 'postgres';
-    $pass = 'postgres';
+/**
+ * POST api/objets/N/debloquer
+ *  - bloque_objet : {"valeur": <id de l'objet sélectionné>}
+ *  - bloque_code  : {"valeur": "1907"}
+ *  - final        : aucune valeur ; renvoie si c'est le piège
+ * La vérification est faite SERVEUR : le client ne connaît jamais l'objet libéré à l'avance.
+ */
+Flight::route('POST /api/objets/@id:[0-9]+/debloquer', function ($id) {
+    $id = (int)$id;
+    $o = getObjet($id);
+    if (!$o) return Flight::json(['erreur' => 'Objet introuvable'], 404);
+    $valeur = jsonBody()['valeur'] ?? null;
 
-    // Connexion BDD
-    $link = pg_connect("host=$host port=$port dbname=$dbname user=$user password=$pass");
+    if ($o['type'] === 'final') {
+        $p = db()->prepare("SELECT piege FROM objet WHERE id = ?");
+        $p->execute([$id]);
+        return Flight::json(['ok' => true, 'piege' => (bool)$p->fetchColumn()]);
+    }
+    if ($o['type'] === 'bloque_objet') {
+        $ok = $valeur !== null && (int)$valeur === (int)$o['id_bloque'];
+    } elseif ($o['type'] === 'bloque_code') {
+        $c = db()->prepare("SELECT code FROM objet WHERE id = ?");
+        $c->execute([$o['id_bloque']]);
+        $ok = is_string($valeur) && preg_match('/^\d{4}$/', $valeur) && hash_equals((string)$c->fetchColumn(), $valeur);
+    } else {
+        return Flight::json(['erreur' => 'Cet objet ne se débloque pas'], 400);
+    }
+    if (!$ok) return Flight::json(['ok' => false]);
 
-    $sql = "SELECT * FROM points";
-    $query = pg_query($link, $sql);
-    $results = pg_fetch_all($query);
-    Flight::json($results);
+    $st = db()->prepare(SQL_OBJET . " WHERE o.id IN (SELECT id_libere FROM liberation WHERE id_objet = ?) ORDER BY o.id");
+    $st->execute([$id]);
+    Flight::json(['ok' => true, 'objets' => array_map('formatObjet', $st->fetchAll())]);
 });
 
-Flight::route('/connexion', function () {
-    Flight::render('connexion');
-})
-
-
+// ---------- API scores ----------
+Flight::route('GET /api/scores', function () {
+    $rows = db()->query("SELECT pseudo, score, duree FROM score ORDER BY score DESC, duree ASC LIMIT 10")->fetchAll();
+    Flight::json(array_map(fn($r) => ['pseudo' => $r['pseudo'], 'score' => (int)$r['score'], 'duree' => (int)$r['duree']], $rows));
+});
+/** POST api/scores {pseudo, duree, erreurs, triche} : le score est CALCULÉ ici, pas envoyé par le client. */
+Flight::route('POST /api/scores', function () {
+    $b = jsonBody();
+    $pseudo = trim((string)($b['pseudo'] ?? ''));
+    if ($pseudo === '' || mb_strlen($pseudo) > 30) return Flight::json(['erreur' => 'Pseudo invalide'], 400);
+    $duree = max(0, (int)($b['duree'] ?? 0));
+    $erreurs = max(0, (int)($b['erreurs'] ?? 0));
+    $triche = !empty($b['triche']);
+    // Score = 10000 - 5/seconde - 300/mauvais code - 2000 si heatmap utilisée (min 0)
+    $score = max(0, 10000 - 5 * $duree - 300 * $erreurs - ($triche ? 2000 : 0));
+    $st = db()->prepare("INSERT INTO score (pseudo, score, duree, erreurs, triche) VALUES (?,?,?,?,?)");
+    $st->execute([$pseudo, $score, $duree, $erreurs, $triche ? 't' : 'f']);
+    Flight::json(['score' => $score]);
+});
 
 Flight::start();
-
-?>
