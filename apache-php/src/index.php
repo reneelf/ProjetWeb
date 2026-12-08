@@ -62,7 +62,7 @@ function getObjet(int $id): ?array {
 // ---------- Pages ----------
 
 //Connexion du joueur
-Flight::route('/connexion_jeu', function() {
+Flight::route('/connexion', function() {
     Flight::render('connexion');
 });
 
@@ -70,6 +70,12 @@ Flight::route('/connexion_jeu', function() {
 Flight::route('GET /jeu', function() {
     Flight::render('jeu');
 });
+
+//Fin du jeu et tableau des scores
+Flight::route('/scores', function() {
+    Flight::render('scores');
+});
+
 
 
 // ---------- API objets ----------
