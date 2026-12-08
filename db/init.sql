@@ -38,7 +38,7 @@ CREATE TABLE liberation (
     PRIMARY KEY (id_objet, id_libere)
 );
 
-CREATE TABLE score (
+CREATE TABLE scores (
     id      SERIAL PRIMARY KEY,
     pseudo  VARCHAR(30) NOT NULL,
     score   INT NOT NULL,
