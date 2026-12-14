@@ -12,9 +12,10 @@
     <div id=central>
         <h1>Opération Big Ben</h1>
         <img src="/images/london_black_buildings.jpg" alt="london_black_buildings" width=200>
-        <form method="POST">
-            <input type="text" name="nom utilisateur" placeholder="Nom d'utilisateur">
-            <button id="bouton_jouer" type="button" onclick="window.location.href='jeu.php'">Jouer</button>
+        <form id="form_connexion" method="POST" action="/views/jeu.php">
+            <input id="nom_utilisateur" type="text" name="nom_utilisateur" placeholder="Nom d'utilisateur">
+            <p id="message_erreur" style="color:red;" hidden></p>
+            <button id="bouton_jouer" type="submit">Jouer</button>
         </form>
 
     </div>

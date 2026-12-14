@@ -25,7 +25,8 @@
   <div v-if="modal" class="modal"><div class="box">
     <template v-if="modal === 'intro'">
       <h2>Mission</h2>
-      <p>Une bombe est cachée derrière une porte blindée à Londres. Trouvez le code, une pince, puis coupez le bon fil. Zoomez sur la carte pour découvrir des objets. Cliquez un objet de l'inventaire pour le sélectionner, puis cliquez sur la cible.</p>
+      <p>Agent <?= $_POST["nom_utilisateur"]?>,<br>
+        Une bombe nucléaire a été cachée à Londres. Vous devez impérativement trouver comment la désactiver! Vous devrez parcourir le monde pour le découvrir. Pour utiliser un objet de votre inventaire, cliquez dessus.</p>
       <button class="btn" @click="demarrer">Commencer</button>
     </template>
     <template v-if="modal === 'code'">
