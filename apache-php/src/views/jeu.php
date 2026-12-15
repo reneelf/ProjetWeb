@@ -1,3 +1,13 @@
+<?php
+session_start();
+
+//Si pas de connexion, l'utilisateur est renvoyé vers la page de connexion
+if (empty($_SESSION['pseudo'])) {
+    header('Location: /connexion.php');
+    exit;
+}
+?>
+
 <!DOCTYPE html>
 <html lang="fr"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Opération Big Ben</title>
@@ -25,7 +35,7 @@
   <div v-if="modal" class="modal"><div class="box">
     <template v-if="modal === 'intro'">
       <h2>Mission</h2>
-      <p>Agent <?= $_POST["nom_utilisateur"]?>,<br>
+      <p>Agent <?= htmlspecialchars($_SESSION['pseudo'] ?? '') ?>,<br>
         Une bombe nucléaire a été cachée à Londres. Vous devez impérativement trouver comment la désactiver! Vous devrez parcourir le monde pour le découvrir. Pour utiliser un objet de votre inventaire, cliquez dessus.</p>
       <button class="btn" @click="demarrer">Commencer</button>
     </template>

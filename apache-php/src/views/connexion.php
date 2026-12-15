@@ -1,3 +1,19 @@
+<?php
+session_start();
+
+if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+    $pseudo = trim($_POST['nom_utilisateur'] ?? '');
+
+    if ($pseudo !== '' && mb_strlen($pseudo) <= 30) {
+        $_SESSION['pseudo'] = $pseudo;
+        $_SESSION['debut'] = time();   //chronométrer la partie
+        header('Location: /views/jeu.php');
+        exit;
+    }
+    $erreur = "Veuillez entrer un nom d'utilisateur valide.";
+}
+?>
+
 <!DOCTYPE html>
 <html lang="fr">
 <head>
@@ -12,7 +28,7 @@
     <div id=central>
         <h1>Opération Big Ben</h1>
         <img src="/images/london_black_buildings.jpg" alt="london_black_buildings" width=200>
-        <form id="form_connexion" method="POST" action="/views/jeu.php">
+        <form id="form_connexion" method="POST" action="">
             <input id="nom_utilisateur" type="text" name="nom_utilisateur" placeholder="Nom d'utilisateur">
             <p id="message_erreur" style="color:red;" hidden></p>
             <button id="bouton_jouer" type="submit">Jouer</button>

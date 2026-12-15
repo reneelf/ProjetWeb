@@ -66,10 +66,6 @@ Flight::route('/connexion', function() {
     Flight::render('connexion');
 });
 
-// La page d'accueil a été retirée : le jeu est servi directement sur / et /jeu
-Flight::route('GET/jeu', function() {
-    Flight::render('jeu');
-});
 
 //Fin du jeu et tableau des scores
 Flight::route('/scores', function() {
