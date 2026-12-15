@@ -7,7 +7,7 @@
 <body>
 <div id="app">
   <header>
-    <b>💣 Opération Big Ben</b>
+    <b>Opération Big Ben</b>
     <span>⏱ {{ temps }} s</span>
     <label><input type="checkbox" v-model="triche" @change="toggleHeatmap"> Tricher (heatmap)</label>
   </header>
@@ -39,10 +39,10 @@
       <h2>{{ cible.nom }}</h2><p class="code">{{ cible.code }}</p><button class="btn" @click="modal = null">Fermer</button>
     </template>
     <template v-if="modal === 'perdu'">
-      <h2>💥 BOOM !</h2><p>Mauvais fil. Londres est en cendres.</p><a class="btn" href="/jeu">Rejouer</a>
+      <h2>BOOM !</h2><p>Mauvais fil. Londres est en cendres.</p><a class="btn" href="/jeu">Rejouer</a>
     </template>
     <template v-if="modal === 'gagne'">
-      <h2>🎉 Bombe désamorcée !</h2><p>Vous gagnez 100 000 000 €. Temps : {{ temps }} s.</p>
+      <h2>Bombe désamorcée !</h2><p>Vous gagnez 100 000 000 €. Temps : {{ temps }} s.</p>
       <div v-if="scoreFinal === null">
         <input v-model="pseudo" maxlength="30" placeholder="Votre pseudo"> <button class="btn" @click="envoyerScore">Enregistrer</button>
       </div>
@@ -53,6 +53,6 @@
 </div>
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <script src="https://unpkg.com/vue@3.5.13/dist/vue.global.prod.js"></script>
-<script src="/assets/game.js"></script>
+<script src="/assets/jeu.js"></script>
 </body>
 </html>

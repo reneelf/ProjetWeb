@@ -9,7 +9,7 @@ form.addEventListener('submit', function (event) {
 
     if (pseudo === '') {
         event.preventDefault();
-        erreur.textContent = 'Veuillez entrer un pseudo.';
+        erreur.textContent = "Veuillez entrer un nom d'utilisateur";
         erreur.hidden = false;
         nom_utilisateur.focus();
     } else {

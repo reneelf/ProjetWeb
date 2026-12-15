@@ -78,5 +78,5 @@ SELECT setval('objet_id_seq',10); SELECT setval('icone_id_seq',10);
 
 INSERT INTO liberation VALUES (1,2),(2,7),(2,8),(2,9),(2,10),(3,4);
 
-INSERT INTO score (pseudo,score,duree,erreurs,triche) VALUES
+INSERT INTO scores (pseudo,score,duree,erreurs,triche) VALUES
  ('James',9400,120,0,FALSE),('Q',8200,300,1,FALSE),('Moneypenny',6000,500,2,TRUE);
