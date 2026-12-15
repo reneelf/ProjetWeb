@@ -30,6 +30,7 @@ createApp({
     // Chargement des objets de départ
     const objets = await (await fetch('/api/objets')).json();
     objets.forEach(this.ajouterObjet);
+};
   },
   methods: {
     demarrer() { this.modal = null; this.timer = setInterval(() => this.temps++, 1000); },
