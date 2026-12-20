@@ -27,7 +27,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 <body>
     <div id=central>
         <h1>Opération Big Ben</h1>
-        <img src="/images/london_black_buildings.jpg" alt="london_black_buildings" width=200>
+        <img id='london' src="/images/london_black_buildings_transparent.png" alt="london_black_buildings_transparent" width=200>
         <form id="form_connexion" method="POST" action="">
             <input id="nom_utilisateur" type="text" name="nom_utilisateur" placeholder="Nom d'utilisateur">
             <p id="message_erreur" style="color:red;" hidden></p>

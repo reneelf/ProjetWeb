@@ -13,6 +13,12 @@ body{
     grid-row: 1;  
 }
 
+#london{
+  margin-left: 120px;
+  margin-right: 120px;
+  margin-bottom: 20px;
+}
+
 h1{
     color: beige;
     text-align: center;
