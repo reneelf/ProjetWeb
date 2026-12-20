@@ -1,7 +1,7 @@
 /* Opération Big Ben — client Vue 3 + Leaflet */
 const { createApp, markRaw } = Vue;
 
-createApp({
+const app = createApp({
   data() {
     return {
       inventaire: [],      // objets récupérés (réactif => l'UI se met à jour seule)
@@ -30,7 +30,7 @@ createApp({
     // Chargement des objets de départ
     const objets = await (await fetch('/api/objets')).json();
     objets.forEach(this.ajouterObjet);
-};
+    this.map.on('zoomend moveend', this.majVisibilite);
   },
   methods: {
     demarrer() { this.modal = null; this.timer = setInterval(() => this.temps++, 1000); },
@@ -47,13 +47,17 @@ createApp({
       this.markers[o.id] = { data: o, marker };
       this.majVisibilite();
     },
-    // Un objet n'est affiché que si le zoom courant >= son min_zoom
     majVisibilite() {
       const z = this.map.getZoom();
       for (const { data, marker } of Object.values(this.markers)) {
-        const visible = z >= data.min_zoom;
-        if (visible && !this.map.hasLayer(marker)) marker.addTo(this.map);
-        if (!visible && this.map.hasLayer(marker)) this.map.removeLayer(marker);
+        try {
+          const present = this.map.hasLayer(marker);
+          if (z >= data.min_zoom && !present) marker.addTo(this.map);
+          else if (z < data.min_zoom - 2 && present) this.map.removeLayer(marker);
+          console.log(`zoom ${z} | ${data.nom} (min ${data.min_zoom}) | présent : ${this.map.hasLayer(marker)}`);
+        } catch (e) {
+          console.error('majVisibilite a échoué pour', data.nom, e);
+        }
       }
     },
     retirer(id) { const m = this.markers[id]; if (m) { this.map.removeLayer(m.marker); delete this.markers[id]; } },
@@ -117,4 +121,5 @@ createApp({
     },
   },
   watch: { triche(v) { if (v) this.trichePasse = true; } },   // une fois activée, la triche reste comptée
-}).mount('#app');
+});
+window.vm = app.mount('#app');
