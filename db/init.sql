@@ -67,7 +67,7 @@ INSERT INTO objet (id,nom,type,geom,min_zoom,depart,id_icone,code,indice,id_bloq
     'Impossible de la désamorcer sans couper les fils : il faut une pince.',6,FALSE),
  (3,'Espion chinois','bloque_objet',ST_SetSRID(ST_MakePoint(116.4074,39.9042),4326),6,TRUE,3,NULL,
     'Il ne parlera pas sans contrepartie : des informations sur les États-Unis.',5,FALSE),
- (4,'Note de l''espion','code',ST_SetSRID(ST_MakePoint(116.4090,39.9050),4326),10,FALSE,4,'1907',NULL,NULL,FALSE),
+ (4,'Note de l''espion','code',ST_SetSRID(ST_MakePoint(116.4090,39.9050),4326),6,FALSE,4,'1907',NULL,NULL,FALSE),
  (5,'Dossier secret américain','recuperable',ST_SetSRID(ST_MakePoint(-77.0369,38.9072),4326),6,TRUE,5,NULL,NULL,NULL,FALSE),
  (6,'Pince coupante','recuperable',ST_SetSRID(ST_MakePoint(15.2663,-4.4419),4326),6,TRUE,6,NULL,NULL,NULL,FALSE),
  (7,'Fil bleu','final',ST_SetSRID(ST_MakePoint(-0.12820,51.50780),4326),15,FALSE,7,NULL,NULL,NULL,FALSE),

@@ -21,8 +21,18 @@ const app = createApp({
   },
   // mounted : le DOM existe, on peut créer la carte Leaflet dans l'app Vue
   async mounted() {
-    this.map = markRaw(L.map('map').setView([20, 20], 2));
-    L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', { attribution: '© OpenStreetMap' }).addTo(this.map);
+    this.map = markRaw(L.map('map', {
+      minZoom: 2,
+      maxBounds: [[-85, -180], [85, 180]],
+      maxBoundsViscosity: 1.0,   // empêche de sortir du monde car un objet n'est que sur un monde
+      zoomSnap: 1,
+      wheelPxPerZoomLevel: 120
+    }).setView([20, 20], 2));
+
+    L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+      attribution: '© OpenStreetMap',
+      noWrap: true
+    }).addTo(this.map);    
     // Couche WMS heatmap (GeoServer) : créée mais ajoutée uniquement si on "triche"
     this.heat = markRaw(L.tileLayer.wms('http://localhost:8080/geoserver/escape/wms', {
       layers: 'escape:objet', format: 'image/png', transparent: true }));
