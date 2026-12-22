@@ -22,6 +22,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     <title>Connexion | Opération Big Ben</title>
     <link rel="icon" type="image/png" href="/images/symbole_radioactif.webp" />
     <link rel="stylesheet" href="../assets/connexion.css">
+    <link rel="stylesheet" href="../assets/jeu.css">
     <script src="../assets/connexion.js" defer></script>
 </head>
 <body>
@@ -32,6 +33,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             <input id="nom_utilisateur" type="text" name="nom_utilisateur" placeholder="Nom d'utilisateur">
             <p id="message_erreur" style="color:red;" hidden></p>
             <button id="bouton_jouer" type="submit">Jouer</button>
+            <a class="btn" href="/views/scores.php">Tableau des scores</a>
         </form>
 
     </div>

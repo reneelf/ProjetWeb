@@ -49,20 +49,25 @@ if (empty($_SESSION['pseudo'])) {
       <h2>{{ cible.nom }}</h2><p class="code">{{ cible.code }}</p><button class="btn" @click="modal = null">Fermer</button>
     </template>
     <template v-if="modal === 'perdu'">
-      <h2>BOOM !</h2><p>Mauvais fil. Londres est en cendres.</p><a class="btn" href="/jeu">Rejouer</a>
+      <h2>BOOM !</h2><p>Mauvais fil. Londres est en cendres.</p>
+      <a class="btn" href="/connexion">Rejouer</a>
     </template>
     <template v-if="modal === 'gagne'">
-      <h2>Bombe désamorcée !</h2><p>Vous gagnez 100 000 000 €. Temps : {{ temps }} s.</p>
-      <div v-if="scoreFinal === null">
-        <input v-model="pseudo" maxlength="30" placeholder="Votre pseudo"> <button class="btn" @click="envoyerScore">Enregistrer</button>
+      <h2>Bombe désamorcée !</h2>
+      <p>Vous gagnez 100 000 000 €. Temps : {{ temps }} s.</p>
+      <button v-if="scoreFinal === null" class="btn" @click="envoyerScore">Enregistrer mon score</button>
+      <div v-else>
+        <p>Score : <b>{{ scoreFinal }}</b> points</p>
+        <a class="btn" href="/views/scores.php">Tableau des scores</a>
       </div>
-      <p v-else>Score : <b>{{ scoreFinal }}</b> pts</p>
-      <a class="btn" href="/">Rejouer</a>
+      <a class="btn" href="/views/connexion.php">Rejouer</a>
     </template>
-  </div></div>
-</div>
+  </div>
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <script src="https://unpkg.com/vue@3.5.13/dist/vue.global.prod.js"></script>
+<script>
+  const PSEUDO = <?= json_encode($_SESSION['pseudo'], JSON_HEX_TAG | JSON_HEX_AMP) ?>;
+</script>
 <script src="/assets/jeu.js"></script>
 </body>
 </html>

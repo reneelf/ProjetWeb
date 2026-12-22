@@ -11,7 +11,7 @@ const app = createApp({
       cible: null,         // objet en cours d'interaction (modale)
       saisie: '', erreurCode: false,
       temps: 0, erreurs: 0, triche: false,
-      pseudo: '', scoreFinal: null,
+      pseudo: PSEUDO, scoreFinal: null,
     };
   },
   // created : on prépare les structures NON réactives (Leaflet n'aime pas les Proxy Vue)
@@ -120,7 +120,7 @@ const app = createApp({
       }
       objets.forEach(this.ajouterObjet);
       const p = objets[0]?.position || pos;
-      this.map.flyTo([p.lat, p.lng], Math.max(...objets.map(o => o.min_zoom), 12));
+      this.map.flyTo([p.lat, p.lng], Math.max(...objets.map(o => o.min_zoom), 8));
       this.dire('Débloqué ! Quelque chose est apparu sur la carte…');
     },
     async envoyerScore() {
