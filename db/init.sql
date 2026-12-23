@@ -70,10 +70,10 @@ INSERT INTO objet (id,nom,type,geom,min_zoom,depart,id_icone,code,indice,id_bloq
  (4,'Note de l''espion','code',ST_SetSRID(ST_MakePoint(116.4090,39.9050),4326),6,FALSE,4,'1907',NULL,NULL,FALSE),
  (5,'Dossier secret américain','recuperable',ST_SetSRID(ST_MakePoint(-77.0369,38.9072),4326),6,TRUE,5,NULL,NULL,NULL,FALSE),
  (6,'Pince coupante','recuperable',ST_SetSRID(ST_MakePoint(15.2663,-4.4419),4326),6,TRUE,6,NULL,NULL,NULL,FALSE),
- (7,'Fil bleu','final',ST_SetSRID(ST_MakePoint(-0.12820,51.50780),4326),15,FALSE,7,NULL,NULL,NULL,FALSE),
- (8,'Fil rouge','final',ST_SetSRID(ST_MakePoint(-0.12740,51.50780),4326),15,FALSE,8,NULL,NULL,NULL,FALSE),
- (9,'Fil blanc','final',ST_SetSRID(ST_MakePoint(-0.12820,51.50700),4326),15,FALSE,9,NULL,NULL,NULL,FALSE),
- (10,'Fil noir','final',ST_SetSRID(ST_MakePoint(-0.12740,51.50700),4326),15,FALSE,10,NULL,NULL,NULL,TRUE);
+ (7,'Fil bleu','final',ST_SetSRID(ST_MakePoint(-0.12820,51.50780),4326),15,FALSE,7,NULL,NULL,NULL,TRUE),
+ (8,'Fil rouge','final',ST_SetSRID(ST_MakePoint(-0.12740,51.50780),4326),15,FALSE,8,NULL,NULL,NULL,TRUE),
+ (9,'Fil blanc','final',ST_SetSRID(ST_MakePoint(-0.12820,51.50700),4326),15,FALSE,9,NULL,NULL,NULL,TRUE),
+ (10,'Fil noir','final',ST_SetSRID(ST_MakePoint(-0.12740,51.50700),4326),15,FALSE,10,NULL,NULL,NULL,FALSE);
 SELECT setval('objet_id_seq',10); SELECT setval('icone_id_seq',10);
 
 INSERT INTO liberation VALUES (1,2),(2,7),(2,8),(2,9),(2,10),(3,4);

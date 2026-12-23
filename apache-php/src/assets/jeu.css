@@ -116,6 +116,7 @@ header {
 .box input {
     font-size: 1.4rem;
     padding: 0.4rem;
+    margin: 10px;
     width: 8rem;
     text-align: center;
 }

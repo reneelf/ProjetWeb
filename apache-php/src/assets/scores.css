@@ -1,13 +1,14 @@
-html{
-    background-color: rgb(53, 53, 53);
-}
-
 body{
+    font-family: system-ui, sans-serif;
     color: beige;
+    background: #111;
 }
 
 h1{
-    color: beige;
+    text-align: center;
+}
+
+#zone_centrale{
     text-align: center;
 }
 

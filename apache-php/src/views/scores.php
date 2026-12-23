@@ -51,7 +51,10 @@ $rows = pg_fetch_all($result, PGSQL_ASSOC) ?: [];   // pg_fetch_all renvoie fals
         </table>
     <?php endif; ?>
 
-    <p><a class="btn" href="/views/connexion.php">Rejouer</a></p>
+    <p id="zone_centrale">
+        <a class="btn" href="/views/connexion.php">Rejouer</a>
+    </p>
+
 </body>
 </html>
 <?php pg_close($link); ?>

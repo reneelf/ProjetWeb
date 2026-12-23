@@ -22,7 +22,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     <title>Connexion | Opération Big Ben</title>
     <link rel="icon" type="image/png" href="/images/symbole_radioactif.webp" />
     <link rel="stylesheet" href="../assets/connexion.css">
-    <link rel="stylesheet" href="../assets/jeu.css">
     <script src="../assets/connexion.js" defer></script>
 </head>
 <body>

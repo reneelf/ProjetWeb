@@ -51,12 +51,18 @@ const app = createApp({
         if (this.temps <= 0) this.tempsEcoule();
       }, 1000); 
     },
+
+    dureeJeu() { return DUREE_MAX - this.temps; },
+    
+    format(s) { return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); },
+
     tempsEcoule() {
       if (this.modal === 'gagne' || this.modal === 'perdu') return;
       clearInterval(this.timer);
       this.temps = 0;
       this.modal = 'temps';
     },
+
     toggleHeatmap() { 
       this.triche ? this.heat.addTo(this.map) : this.map.removeLayer(this.heat); 
     },
@@ -74,19 +80,17 @@ const app = createApp({
       this.markers[o.id] = { data: o, marker };
       this.majVisibilite();
     },
+
     majVisibilite() {
       const z = this.map.getZoom();
       for (const { data, marker } of Object.values(this.markers)) {
-        try {
-          const present = this.map.hasLayer(marker);
-          if (z >= data.min_zoom && !present) marker.addTo(this.map);
-          else if (z < data.min_zoom - 2 && present) this.map.removeLayer(marker);
-          console.log(`zoom ${z} | ${data.nom} (min ${data.min_zoom}) | présent : ${this.map.hasLayer(marker)}`);
-        } catch (e) {
-          console.error('majVisibilite a échoué pour', data.nom, e);
-        }
+        const visible = z >= data.min_zoom;
+        const present = this.map.hasLayer(marker);
+        if (visible && !present) marker.addTo(this.map);
+        if (!visible && present) this.map.removeLayer(marker);
       }
     },
+
     retirer(id) { const m = this.markers[id]; if (m) { this.map.removeLayer(m.marker); delete this.markers[id]; } },
 
     // Action au clic, selon le type de l'objet
@@ -143,7 +147,7 @@ const app = createApp({
     async envoyerScore() {
       if (!this.pseudo.trim()) return;
       const r = await fetch('/api/scores', { method: 'POST', headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ pseudo: this.pseudo, duree: DUREE_MAX - this.temps, erreurs: this.erreurs, triche: this.trichePasse }) });
+        body: JSON.stringify({ pseudo: this.pseudo, duree: this.dureeJeu(), erreurs: this.erreurs, triche: this.trichePasse }) });
       this.scoreFinal = (await r.json()).score;
     },
   },

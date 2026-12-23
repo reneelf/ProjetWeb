@@ -1,11 +1,9 @@
-html{
-    background-color: rgb(53, 53, 53);
-}
-
 body{
     display: grid;
     grid-template-columns: 1fr 1fr 1fr;
     grid-template-rows: 1fr 1fr;
+    font-family: system-ui, sans-serif;
+    background: #111;
 }
 
 #central{
@@ -31,7 +29,7 @@ form{
 }
 
 input{
-    height: 30px;
+    height: 20px;
     padding: 5px;
     margin: 10px;
     max-width: 200px;
