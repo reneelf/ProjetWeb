@@ -1,5 +1,6 @@
 /* Opération Big Ben — client Vue 3 + Leaflet */
 const { createApp, markRaw } = Vue;
+const DUREE_MAX = 500;
 
 const app = createApp({
   data() {
@@ -10,7 +11,7 @@ const app = createApp({
       modal: 'intro',      // intro | code | lecture | perdu | gagne | null
       cible: null,         // objet en cours d'interaction (modale)
       saisie: '', erreurCode: false,
-      temps: 0, erreurs: 0, triche: false,
+      temps: DUREE_MAX, erreurs: 0, triche: false,
       pseudo: PSEUDO, scoreFinal: null,
     };
   },
@@ -43,9 +44,25 @@ const app = createApp({
     this.map.on('zoomend moveend', this.majVisibilite);
   },
   methods: {
-    demarrer() { this.modal = null; this.timer = setInterval(() => this.temps++, 1000); },
-    toggleHeatmap() { this.triche ? this.heat.addTo(this.map) : this.map.removeLayer(this.heat); },
-    dire(txt) { this.message = txt; },
+    demarrer() { 
+      this.modal = null;
+      this.timer = setInterval(() => {
+        this.temps--;
+        if (this.temps <= 0) this.tempsEcoule();
+      }, 1000); 
+    },
+    tempsEcoule() {
+      if (this.modal === 'gagne' || this.modal === 'perdu') return;
+      clearInterval(this.timer);
+      this.temps = 0;
+      this.modal = 'temps';
+    },
+    toggleHeatmap() { 
+      this.triche ? this.heat.addTo(this.map) : this.map.removeLayer(this.heat); 
+    },
+    dire(txt) { 
+      this.message = txt; 
+    },
 
     // Crée le marqueur d'un objet (position, icône, clic)
     ajouterObjet(o) {
@@ -126,7 +143,7 @@ const app = createApp({
     async envoyerScore() {
       if (!this.pseudo.trim()) return;
       const r = await fetch('/api/scores', { method: 'POST', headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ pseudo: this.pseudo, duree: this.temps, erreurs: this.erreurs, triche: this.trichePasse }) });
+        body: JSON.stringify({ pseudo: this.pseudo, duree: DUREE_MAX - this.temps, erreurs: this.erreurs, triche: this.trichePasse }) });
       this.scoreFinal = (await r.json()).score;
     },
   },

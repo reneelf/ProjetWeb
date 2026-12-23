@@ -33,12 +33,14 @@ if (empty($_SESSION['pseudo'])) {
 
   <!-- Fenêtres modales : intro / saisie du code / lecture du code / fin -->
   <div v-if="modal" class="modal"><div class="box">
+
     <template v-if="modal === 'intro'">
       <h2>Mission</h2>
       <p>Agent <?= htmlspecialchars($_SESSION['pseudo'] ?? '') ?>,<br>
         Une bombe nucléaire a été cachée à Londres. Vous devez impérativement trouver comment la désactiver! Vous devrez parcourir le monde pour le découvrir. Pour utiliser un objet de votre inventaire, cliquez dessus.</p>
       <button class="btn" @click="demarrer">Commencer</button>
     </template>
+
     <template v-if="modal === 'code'">
       <h2>{{ cible.nom }}</h2><p>{{ cible.indice }}</p>
       <input v-model="saisie" maxlength="4" inputmode="numeric" placeholder="0000" @keyup.enter="validerCode">
@@ -46,13 +48,16 @@ if (empty($_SESSION['pseudo'])) {
       <button class="btn" @click="validerCode">Valider</button> 
       <button class="btn" @click="modal = null">Annuler</button>
     </template>
+
     <template v-if="modal === 'lecture'">
       <h2>{{ cible.nom }}</h2><p class="code">{{ cible.code }}</p><button class="btn" @click="modal = null">Fermer</button>
     </template>
+
     <template v-if="modal === 'perdu'">
       <h2>BOOM !</h2><p>Mauvais fil. Londres est en cendres.</p>
       <a class="btn" href="/connexion">Rejouer</a>
     </template>
+
     <template v-if="modal === 'gagne'">
       <h2>Bombe désamorcée !</h2>
       <p>Vous gagnez 100 000 000 €. Temps : {{ temps }} s.</p>
@@ -63,6 +68,13 @@ if (empty($_SESSION['pseudo'])) {
       </div>
       <a class="btn" href="/views/connexion.php">Rejouer</a>
     </template>
+
+    <template v-if="modal === 'temps'">
+      <h2>BOOM !</h2>
+      <p>Le temps est écoulé. Londres est en cendres.</p>
+      <a class="btn" href="/views/connexion.php">Rejouer</a>
+    </template>
+    
   </div>
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <script src="https://unpkg.com/vue@3.5.13/dist/vue.global.prod.js"></script>
