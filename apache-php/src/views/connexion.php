@@ -32,7 +32,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         <form id="form_connexion" method="POST" action="">
             <input id="nom_utilisateur" type="text" name="nom_utilisateur" placeholder="Nom d'utilisateur">
             <p id="message_erreur" style="color:red;" hidden></p>
-            <button id="bouton_jouer" type="submit">Jouer</button>
+            <button id="bouton_jouer" class="btn" type="submit">Jouer</button>
             <a class="btn" href="/views/scores.php">Tableau des scores</a>
         </form>
 
