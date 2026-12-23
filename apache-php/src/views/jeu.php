@@ -43,7 +43,8 @@ if (empty($_SESSION['pseudo'])) {
       <h2>{{ cible.nom }}</h2><p>{{ cible.indice }}</p>
       <input v-model="saisie" maxlength="4" inputmode="numeric" placeholder="0000" @keyup.enter="validerCode">
       <p v-if="erreurCode" class="err">Code incorrect.</p>
-      <button class="btn" @click="validerCode">Valider</button> <button @click="modal = null">Annuler</button>
+      <button class="btn" @click="validerCode">Valider</button> 
+      <button class="btn" @click="modal = null">Annuler</button>
     </template>
     <template v-if="modal === 'lecture'">
       <h2>{{ cible.nom }}</h2><p class="code">{{ cible.code }}</p><button class="btn" @click="modal = null">Fermer</button>

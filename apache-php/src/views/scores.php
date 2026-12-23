@@ -25,10 +25,10 @@ $rows = pg_fetch_all($result, PGSQL_ASSOC) ?: [];   // pg_fetch_all renvoie fals
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Scores</title>
     <link rel="icon" type="image/webp" href="/images/symbole_radioactif.webp">
-    <link rel="stylesheet" href="/assets/connexion.css">
+    <link rel="stylesheet" href="/assets/scores.css">
 </head>
 <body>
-    <h1>Meilleurs scores</h1>
+    <h1>Tableau des scores</h1>
 
     <?php if (empty($rows)): ?>
         <p>Aucun score enregistré pour le moment.</p>
@@ -51,7 +51,7 @@ $rows = pg_fetch_all($result, PGSQL_ASSOC) ?: [];   // pg_fetch_all renvoie fals
         </table>
     <?php endif; ?>
 
-    <p><a href="/views/connexion.php">Rejouer</a></p>
+    <p><a class="btn" href="/views/connexion.php">Rejouer</a></p>
 </body>
 </html>
 <?php pg_close($link); ?>
