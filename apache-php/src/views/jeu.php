@@ -3,7 +3,7 @@ session_start();
 
 //Si pas de connexion, l'utilisateur est renvoyé vers la page de connexion
 if (empty($_SESSION['pseudo'])) {
-    header('Location: /connexion.php');
+    header('Location: /views/connexion.php');
     exit;
 }
 ?>
@@ -57,7 +57,8 @@ if (empty($_SESSION['pseudo'])) {
 
     <template v-if="modal === 'perdu'">
       <h2>BOOM !</h2><p>Mauvais fil. Londres est en cendres. Temps : {{ dureeJeu() }} s.</p>
-      <a class="btn" href="/connexion">Rejouer</a>
+      <a class="btn" href="/views/scores.php">Tableau des scores</a>
+      <a class="btn" href="/views/connexion.php">Rejouer</a>
     </template>
 
     <template v-if="modal === 'gagne'">
@@ -74,10 +75,12 @@ if (empty($_SESSION['pseudo'])) {
     <template v-if="modal === 'temps'">
       <h2>BOOM !</h2>
       <p>Le temps est écoulé. Londres est en cendres.</p>
+      <a class="btn" href="/views/scores.php">Tableau des scores</a>
       <a class="btn" href="/views/connexion.php">Rejouer</a>
     </template>
 
-  </div>
+  </div></div>
+</div>
 
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <script src="https://unpkg.com/vue@3.5.13/dist/vue.global.prod.js"></script>

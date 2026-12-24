@@ -11,7 +11,7 @@ const app = createApp({
       modal: 'intro',      // intro | code | lecture | perdu | gagne | null
       cible: null,         // objet en cours d'interaction (modale)
       saisie: '', erreurCode: false,
-      temps: DUREE_MAX, erreurs: 0, triche: false,
+      temps: DUREE_MAX, erreurs: 0, mauvaisFils: 0, triche: false,
       pseudo: PSEUDO, scoreFinal: null,
     };
   },
@@ -112,8 +112,14 @@ const app = createApp({
         this.saisie = ''; this.erreurCode = false; this.modal = 'code';
       } else if (o.type === 'final') {           // coupe le fil
         const r = await this.debloquer(id, null);
-        clearInterval(this.timer);
-        this.modal = r.piege ? 'perdu' : 'gagne';
+        if (r.piege) {                           // mauvais fil : -50 points, le fil disparaît, la partie continue
+          this.mauvaisFils++;
+          this.retirer(id);
+          this.dire('Mauvais fil ! -50 points. Il reste encore du temps...');
+        } else {                                 // bon fil : victoire
+          clearInterval(this.timer);
+          this.modal = 'gagne';
+        }
       }
     },
     // Récupère indice + objet bloquant depuis l'API
@@ -147,7 +153,7 @@ const app = createApp({
     async envoyerScore() {
       if (!this.pseudo.trim()) return;
       const r = await fetch('/api/scores', { method: 'POST', headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ pseudo: this.pseudo, duree: this.dureeJeu(), erreurs: this.erreurs, triche: this.trichePasse }) });
+        body: JSON.stringify({ pseudo: this.pseudo, duree: this.dureeJeu(), mauvais_fils: this.mauvaisFils, triche: this.trichePasse }) });
       this.scoreFinal = (await r.json()).score;
     },
   },

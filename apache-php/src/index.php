@@ -129,18 +129,23 @@ Flight::route('GET /api/scores', function () {
     $rows = db()->query("SELECT pseudo, score, duree FROM score ORDER BY score DESC, duree ASC LIMIT 10")->fetchAll();
     Flight::json(array_map(fn($r) => ['pseudo' => $r['pseudo'], 'score' => (int)$r['score'], 'duree' => (int)$r['duree']], $rows));
 });
-/** POST api/scores {pseudo, duree, erreurs, triche} : le score est CALCULÉ ici, pas envoyé par le client. */
+/**
+ * POST api/scores {pseudo, duree, mauvais_fils} : le score est CALCULÉ ici, pas envoyé par le client.
+ * Score sur 1000, proportionnel au temps restant : plus on résout vite, plus il est élevé.
+ *   score = 1000 x (DUREE_MAX - duree) / DUREE_MAX  -  50 x (nombre de mauvais fils coupés), minimum 0
+ */
 Flight::route('POST /api/scores', function () {
+    $DUREE_MAX = 500;   // secondes : même valeur que DUREE_MAX dans jeu.js
     $b = jsonBody();
     $pseudo = trim((string)($b['pseudo'] ?? ''));
     if ($pseudo === '' || mb_strlen($pseudo) > 30) return Flight::json(['erreur' => 'Pseudo invalide'], 400);
-    $duree = max(0, (int)($b['duree'] ?? 0));
-    $erreurs = max(0, (int)($b['erreurs'] ?? 0));
+    $duree = min($DUREE_MAX, max(0, (int)($b['duree'] ?? 0)));
+    $mauvaisFils = max(0, (int)($b['mauvais_fils'] ?? 0));
     $triche = !empty($b['triche']);
-    // Score = 10000 - 5/seconde - 300/mauvais code - 2000 si heatmap utilisée (min 0)
-    $score = max(0, 10000 - 5 * $duree - 300 * $erreurs - ($triche ? 2000 : 0));
+    $score = max(0, (int)round(1000 * ($DUREE_MAX - $duree) / $DUREE_MAX) - 50 * $mauvaisFils);
+    // La colonne "erreurs" stocke le nombre de mauvais fils coupés
     $st = db()->prepare("INSERT INTO score (pseudo, score, duree, erreurs, triche) VALUES (?,?,?,?,?)");
-    $st->execute([$pseudo, $score, $duree, $erreurs, $triche ? 't' : 'f']);
+    $st->execute([$pseudo, $score, $duree, $mauvaisFils, $triche ? 't' : 'f']);
     Flight::json(['score' => $score]);
 });
 

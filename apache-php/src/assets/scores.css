@@ -1,15 +1,53 @@
-body{
+/* Même style que la page de connexion : fond sombre, texte beige, colonne centrée */
+body {
+    display: flex;
+    justify-content: center;
     font-family: system-ui, sans-serif;
-    color: beige;
     background: #111;
+    color: beige;
+    margin: 0;
 }
 
-h1{
+#central {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    width: 100%;
+    max-width: 600px;
+    padding: 20px;
+}
+
+h1 {
+    color: beige;
     text-align: center;
 }
 
-#zone_centrale{
+#london {
+    margin-bottom: 20px;
+}
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-bottom: 20px;
+}
+
+th, td {
+    padding: 8px 12px;
     text-align: center;
+    border-bottom: 1px solid grey;
+}
+
+th {
+    border-bottom: 2px solid grey;
+}
+
+tbody tr:first-child td {
+    font-weight: bold;      /* le premier est mis en valeur */
+}
+
+.vide {
+    margin: 20px;
 }
 
 .btn {
