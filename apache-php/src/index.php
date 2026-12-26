@@ -132,7 +132,8 @@ Flight::route('GET /api/scores', function () {
 /**
  * POST api/scores {pseudo, duree, mauvais_fils} : le score est CALCULÉ ici, pas envoyé par le client.
  * Score sur 1000, proportionnel au temps restant : plus on résout vite, plus il est élevé.
- *   score = 1000 x (DUREE_MAX - duree) / DUREE_MAX  -  50 x (nombre de mauvais fils coupés), minimum 0
+ *   score = 1000 x (DUREE_MAX - duree) / DUREE_MAX  -  100 x (mauvais fils coupés)  -  250 si la heatmap a été activée
+ *   (minimum 0)
  */
 Flight::route('POST /api/scores', function () {
     $DUREE_MAX = 500;   // secondes : même valeur que DUREE_MAX dans jeu.js
@@ -142,7 +143,7 @@ Flight::route('POST /api/scores', function () {
     $duree = min($DUREE_MAX, max(0, (int)($b['duree'] ?? 0)));
     $mauvaisFils = max(0, (int)($b['mauvais_fils'] ?? 0));
     $triche = !empty($b['triche']);
-    $score = max(0, (int)round(1000 * ($DUREE_MAX - $duree) / $DUREE_MAX) - 50 * $mauvaisFils);
+    $score = max(0, (int)round(1000 * ($DUREE_MAX - $duree) / $DUREE_MAX) - 100 * $mauvaisFils - ($triche ? 250 : 0));
     // La colonne "erreurs" stocke le nombre de mauvais fils coupés
     $st = db()->prepare("INSERT INTO score (pseudo, score, duree, erreurs, triche) VALUES (?,?,?,?,?)");
     $st->execute([$pseudo, $score, $duree, $mauvaisFils, $triche ? 't' : 'f']);

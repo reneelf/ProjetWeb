@@ -8,7 +8,6 @@ $result = pg_query(
     $link,
     "SELECT pseudo, score, duree, erreurs
      FROM score
-     WHERE triche = FALSE
      ORDER BY score DESC
      LIMIT 10"
 );
@@ -28,7 +27,7 @@ $rows = pg_fetch_all($result, PGSQL_ASSOC) ?: [];   // pg_fetch_all renvoie fals
     <link rel="stylesheet" href="/assets/scores.css">
 </head>
 <body>
-    <h1><img src="/images/london_black_buildings_transparent.png" alt="london_black_buildings_transparent" width="200">Tableau des scores</h1>
+    <h1>Tableau des scores</h1>
 
     <?php if (empty($rows)): ?>
         <p>Aucun score enregistré pour le moment.</p>

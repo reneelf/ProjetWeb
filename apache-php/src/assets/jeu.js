@@ -112,10 +112,10 @@ const app = createApp({
         this.saisie = ''; this.erreurCode = false; this.modal = 'code';
       } else if (o.type === 'final') {           // coupe le fil
         const r = await this.debloquer(id, null);
-        if (r.piege) {                           // mauvais fil : -50 points, le fil disparaît, la partie continue
+        if (r.piege) {                           // mauvais fil : -100 points, le fil disparaît, la partie continue
           this.mauvaisFils++;
           this.retirer(id);
-          this.dire('Mauvais fil ! -50 points. Il reste encore du temps...');
+          this.dire('Mauvais fil ! -100 points. Il reste encore du temps...');
         } else {                                 // bon fil : victoire
           clearInterval(this.timer);
           this.modal = 'gagne';
