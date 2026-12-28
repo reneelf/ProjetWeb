@@ -1,6 +1,6 @@
 Opération Big Ben — escape game géographique
 
-Vous êtes un agent du MI6, les agents secrets du Royaume-Uni. Le président des États-Unis a posé une bombe à Londres. Parcourez le monde, trouvez le code et la pince, puis coupez le bon fil.
+Vous êtes un agent du MI6, les agents secrets du Royaume-Uni. Le président des États-Unis a enclenché une bombe à Londres. Parcourez le monde, trouvez le code et la pince, puis coupez le bon fil.
 
 -> Déploiement
 docker compose up -d --build          # BDD initialisée automatiquement par db/init.sql
