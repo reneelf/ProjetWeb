@@ -11,11 +11,6 @@ Vous êtes un agent du MI6, les agents secrets du Royaume-Uni. Le président des
 	- Pour Linux et Mac : sh geoserver/setup.sh
 3. Lancer le jeux avec l'URL suivante : "http://localhost:1234/connexion"
 
-?- Jeu : http://localhost:1234 (Jouer → '/jeu') — GeoServer : http://localhost:8080/geoserver (admin/geoserver)
-?- Livrables : 'db/backup.sql' et 'geoserver-workspaces/' (voir « Sauvegarde » du starter kit, à régénérer après 'setup.sh') :
-?docker compose cp geoserver:/opt/geoserver/data_dir/workspaces/. ./geoserver-workspaces/
-?docker compose exec -t db pg_dump --inserts -U postgres -d mydb > ./db/backup.sql
-
 
 ----Solution----
 
@@ -42,21 +37,18 @@ Pour résumer, voici tous nos objets :
 | 7 | Fils bleu / rouge / blanc / noir (finaux) | Londres (zoom ≥ 15) | couper noir = victoire ; bleu, blanc, rouge = explosion |
 
 
-----Choix techniques----
+----Choix techniques---- 
 
-?Je comprends pas trop : bdd, api, 
+Toutes les données du jeu sont stockées dans une base PostgreSQL/PostGIS, dans une table « objet » (contenant le type d'objet, sa position sur la carte et son zoom minimum), dans « icone » (contenant les images), dans « liberation » (indiquant qui a libéré quoi) et dans « score ». Pour créer un nouvel objet, il suffit donc d'insérer une ligne dans la table, sans modifier le code. 
 
-La base de données — PostgreSQL + PostGIS. Le diagramme de classes est implémenté avec : 'objet' (héritage 'table unique' : une colonne 'type' + colonnes spécifiques, des 'CHECK' garantissent la cohérence ; plus simple et plus rapide qu'une table par classe pour 5 types quasi identiques), 'icone' (composition, table à part), 'geom geometry(Point,4326)' (Point), 'liberation' (un objet peut libérer N objets : la bombe libère 4 fils). 'score' stocke le Hall of fame. 
-Pour ajouter des objets = ajouter des lignes SQL, sans toucher au code.
-Écart au modèle : un type 'final' (objet final = les fils) avec booléen 'piege'.
+Une API en FlightPHP sert d'interface avec la base: elle fournit des données JSON (objets, libérations, scores) et utilise des requêtes préparées pour empêcher les injections SQL. Elle délivre la position sous la forme {lat, lng} (l'ordre qu'attend Leaflet, et mieux que le format GeoJSON pour des points), et non en GeoJSON. Le serveur, et non le navigateur, contrôle le code, l'objet et la bande utilisés, afin d'empêcher un joueur de tricher.
 
-L'API (FlightPHP, JSON) — 'GET /api/objets' (départ), 'GET /api/objets/N' ou '?id=N', 'POST /api/objets/N/debloquer', 'GET/POST /api/scores'. PDO + requêtes préparées (anti-injection). Géométrie renvoyée en '{lat, lng}' (via `ST_Y/ST_X`) plutôt qu'en GeoJSON : Leaflet attend '[lat, lng]' alors que GeoJSON est '[lng, lat]', source classique d'erreurs, et on n'a que des points. Nombres castés ('int'/'float') pour éviter les chaînes. Jointures 'objet'/'icone'/'objet' avec alias ('id', 'nom') pour éviter les collisions. La validation (code, objet requis, fil piégé) est faite du côté du serveur : le code d'un objet n'est exposé que par l'objet de type code, et l'objet libéré n'est jamais connu du client avant validation.
 
 La carte : on a choisi Leaflet plutôt qu'OpenLayers car on voulait une API simple et légère qui soit suffisante pour des marqueurs. Bien que OpenLayers soit plus puissant, c'est inutilement lourd ici. On utilise un fond de carte OpenStreetMap. La carte est créée dans 'mounted', et les marqueurs sont stockés hors de 'data' (non réactifs) car Leaflet ne fonctionne pas avec les Proxy de Vue.
 
-La Heatmap — couche 'escape:objet' (WMS GeoServer) avec style SLD 'vec:Heatmap' ('geoserver/heatmap.sld', rayon 60 px). Elle contient tous les objets, y compris les cachés. On appuie sur la case « Tricher » pour l'afficher.
+La Heatmap — couche 'escape:objet' (WMS GeoServer) avec style SLD 'vec:Heatmap' ('geoserver/heatmap.sld', rayon 60 px). Elle contient tous les objets, dont les cachés. On appuie sur la case « Tricher » pour l'afficher.
 
-? Le score — 1000 × (500 − durée) ÷ 500  (−  100 × (mauvais fils))  (−  250 si la heatmap est utilisée). Calculé côté serveur à partir de la durée, des erreurs et de la triche envoyées. Le score n'est enregistré qu'en cas de victoire. Le Hall of fame représente le top 10 des meilleurs scores, généré en PHP au chargement de l'accueil.
+Le score — 1000 × (500 − durée) ÷ 500  (−  100 × (mauvais fils))  (−  250 si la heatmap est utilisée). Calculé côté serveur à partir de la durée, des erreurs et de la triche envoyées. Le score n'est enregistré qu'en cas de victoire. Le Hall of fame représente le top 10 des meilleurs scores, généré en PHP au chargement de l'accueil.
 
 
 ----Limites connues----

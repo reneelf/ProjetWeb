@@ -1,0 +1,22 @@
+<dataStore>
+  <id>DataStoreInfoImpl-19eb1ac6:1a2a37b97a8:-7ffe</id>
+  <name>escape_db</name>
+  <type>PostGIS</type>
+  <enabled>true</enabled>
+  <workspace>
+    <id>WorkspaceInfoImpl-19eb1ac6:1a2a37b97a8:-8000</id>
+  </workspace>
+  <connectionParameters>
+    <entry key="schema">public</entry>
+    <entry key="database">mydb</entry>
+    <entry key="port">5432</entry>
+    <entry key="passwd">crypt2:+7uDT0rx9sBIHhNBhZcaHAiO91tm9IeGfRxRhp0pHT4=</entry>
+    <entry key="host">db</entry>
+    <entry key="dbtype">postgis</entry>
+    <entry key="namespace">http://escape</entry>
+    <entry key="user">postgres</entry>
+  </connectionParameters>
+  <__default>false</__default>
+  <dateCreated>2026-12-23 15:18:35.998 UTC</dateCreated>
+  <disableOnConnFailure>false</disableOnConnFailure>
+</dataStore>
