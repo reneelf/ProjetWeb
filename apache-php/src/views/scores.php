@@ -7,7 +7,7 @@ if (!$link) {
 $result = pg_query(
     $link,
     "SELECT pseudo, score, duree, erreurs
-     FROM score
+     FROM scores
      ORDER BY score DESC
      LIMIT 10"
 );

@@ -126,7 +126,7 @@ Flight::route('POST /api/objets/@id:[0-9]+/debloquer', function ($id) {
 
 // ---------- API scores ----------
 Flight::route('GET /api/scores', function () {
-    $rows = db()->query("SELECT pseudo, score, duree FROM score ORDER BY score DESC, duree ASC LIMIT 10")->fetchAll();
+    $rows = db()->query("SELECT pseudo, score, duree FROM scores ORDER BY score DESC, duree ASC LIMIT 10")->fetchAll();
     Flight::json(array_map(fn($r) => ['pseudo' => $r['pseudo'], 'score' => (int)$r['score'], 'duree' => (int)$r['duree']], $rows));
 });
 /**
@@ -145,7 +145,7 @@ Flight::route('POST /api/scores', function () {
     $triche = !empty($b['triche']);
     $score = max(0, (int)round(1000 * ($DUREE_MAX - $duree) / $DUREE_MAX) - 100 * $mauvaisFils - ($triche ? 250 : 0));
     // La colonne "erreurs" stocke le nombre de mauvais fils coupés
-    $st = db()->prepare("INSERT INTO score (pseudo, score, duree, erreurs, triche) VALUES (?,?,?,?,?)");
+    $st = db()->prepare("INSERT INTO scores (pseudo, score, duree, erreurs, triche) VALUES (?,?,?,?,?)");
     $st->execute([$pseudo, $score, $duree, $mauvaisFils, $triche ? 't' : 'f']);
     Flight::json(['score' => $score]);
 });
